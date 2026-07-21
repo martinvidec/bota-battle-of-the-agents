@@ -91,3 +91,4 @@ Die ursprünglich offenen Fragen wurden am 2026-07-19 entschieden:
 - **Spielermodell: Haiku 4.5** (`claude-haiku-4-5-20251001`) für die LLM-Referenz-Agents — günstig genug für viele Matches und A/B-Experimente; Modell pro Agent konfigurierbar.
 - **GitHub: Öffentliches Repository**; Arbeitsplanung über GitHub Issues.
 - **Spielerzahl & Matchlänge:** Default 5 Agents pro Match (konfigurierbar 4–6), 3 Verhandlungszyklen (Festlegung in der Spezifikation, per Konfiguration änderbar).
+- **Hosting (2026-07-21):** Der Game-Server läuft später auf einem Container-Host (Fly.io, Railway, Render oder Cloud Run), nicht auf einer Serverless-Plattform — er braucht einen langlebigen Prozess, Co-Location aller Verbindungen eines Matches und einen alleinigen Schreiber für den Determinismus. Die Spectator-UI (Stufe 5) kann auf Vercel liegen. Begründung und geprüfte Alternativen: Spezifikation §5.2–§5.4.

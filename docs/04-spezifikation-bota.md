@@ -152,11 +152,47 @@ Schritte 1–8 sind ohne API-Key lauffähig; erst Schritt 9 benötigt `ANTHROPIC
 
 ## 5. Migration / Deployment
 
+### 5.1 Stufe 1: lokaler Betrieb
+
 Kein Deployment in Stufe 1 — alles läuft lokal:
 
 - `.env` mit `ANTHROPIC_API_KEY` (nur für den LLM-Agent; `.env` ist gitignored).
 - `npm run match` startet Gateway + Orchestrator + 5 Bots und schreibt Artefakte nach `matches/`.
 - CI (GitHub Actions): `npm ci && npm run build && npm test` auf jedem Push.
+
+### 5.2 Hosting-Anforderungen des Game-Servers
+
+Aus dem Design ergeben sich vier harte Anforderungen an eine spätere Hosting-Plattform:
+
+1. **Langlebiger Prozess:** Ein Match dauert im Worst Case 270 s reine Phasenzeit (3 Zyklen × 90 s) plus Setup und Wertung; das Konzept zielt auf 5–15 Minuten. Der Orchestrator muss über die gesamte Dauer am Leben bleiben.
+2. **Co-Location aller Verbindungen eines Matches:** Alle 4–6 Agents eines Matches müssen denselben Prozess erreichen, da der Orchestrator den Match-State im Speicher hält und Chat an alle Teilnehmer fan-outet.
+3. **Ein einziger Schreiber pro Match:** NFA-01 (Determinismus) verlangt, dass Events in genau einer Reihenfolge von genau einer Autorität angewendet werden. Andernfalls lassen sich Mechanik-Effekte in den A/B-Experimenten nicht von Varianz trennen.
+4. **Schreibbares Dateisystem** für `matches/<matchId>.jsonl` und `.md` — alternativ ein Object Store hinter der in §3.1 bereits isolierten Schnittstelle (`eventlog.ts`, `transcript.ts`).
+
+### 5.3 Bewertung: Vercel
+
+Geprüft am 2026-07-21. Vercel unterstützt WebSockets seit dem 22.06.2026 nativ (Public Beta, setzt Fluid Compute voraus); `ws` ist unverändert nutzbar, und eine Instanz kann mehrere Verbindungen bedienen. Das Preismodell (Abrechnung nach aktiver CPU-Zeit) wäre für BotA sogar günstig, da Agents den Großteil einer Phase idle auf LLM-Antworten warten.
+
+Dennoch erfüllt Vercel die Anforderungen aus §5.2 nicht ohne erheblichen Umbau:
+
+| Anforderung | Status auf Vercel |
+|---|---|
+| Langlebiger Prozess | Verbindung endet mit der Funktionslaufzeit: Hobby hart 300 s, Pro/Enterprise 800 s regulär bzw. 1800 s im Beta. Auf Hobby ist ein Match ein Rennen gegen die Uhr, das ein einzelner langsamer Agent verliert. |
+| Co-Location | Nicht garantiert — neue Verbindungen erreichen laut Vercel-Doku nicht zwingend dieselbe Instanz. Vercel empfiehlt explizit, Räume, Präsenz und Pub/Sub in einen externen Store (Redis) auszulagern. |
+| Ein Schreiber pro Match | Bei verteilten Instanzen nur über Locking oder einen serialisierten Event-Stream wiederherstellbar. Teuerster Punkt, da NFA-01 direkt betroffen ist. |
+| Dateisystem | Nicht schreibbar; Artefakte müssten nach Vercel Blob oder Postgres. Geringster Aufwand, da bereits gekapselt. |
+| Phasen-Deadlines (30 s) | Bräuchten einen definierten Timer-Besitzer. Vercel Cron bietet nur Minutengranularität; Alternativen wären Vercel Workflows oder Lazy-Auswertung beim nächsten Request. |
+
+### 5.4 Entschiedene Hosting-Strategie
+
+**Aufteilung an der natürlichen Naht:**
+
+- **Game-Server** (Gateway, Orchestrator, Engine) auf einen Container-Host — Fly.io, Railway, Render oder Cloud Run. Diese bieten einen echten langlebigen Prozess mit In-Memory-State und Dateisystem, also genau das Modell, für das diese Spezifikation geschrieben ist. Es ist keine Codeänderung nötig.
+- **Spectator-UI** (Stufe 5) auf Vercel. Sie ist ein klassischer Vercel-Anwendungsfall und kommuniziert über das ohnehin geplante offene Protokoll mit dem Game-Server.
+
+Falls Vercel aus anderen Gründen gesetzt sein sollte (Vendor-Konsolidierung), wäre der Weg: Match-State und Pub/Sub nach Redis, Event-Log nach Blob, Phasensteuerung als Vercel Workflow, und pro Match ein gewählter Leader als alleiniger Schreiber. Das ist machbar, aber ein eigenes Vorhaben — es wird frühestens nach Auswertung der ersten Matches erwogen, nicht im Walking Skeleton.
+
+Beides betrifft erst Stufe 5; Stufe 1 bleibt beim lokalen Betrieb nach §5.1.
 
 ## 6. Referenzen
 

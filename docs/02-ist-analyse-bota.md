@@ -33,6 +33,7 @@ Greenfield-Projekt. Das Verzeichnis `bota-battle-of-the-agents` enthält keinerl
 - **API-Kosten und Rate Limits:** Jede Verhandlungsphase kostet pro LLM-Agent Tokens. Ohne harte Nachrichten- und Rundenlimits können Matchkosten unkontrolliert wachsen.
 - **Kein CI/CD vorhanden:** Muss bei Bedarf mit aufgebaut werden.
 - **Lokaler Betrieb:** Phase 1 läuft ausschließlich lokal (Gateway auf localhost); es gibt keine Infrastruktur für öffentliches Hosting.
+- **Kein Serverless-Hosting für den Game-Server:** Der Orchestrator ist ein langlebiger, zustandsbehafteter Prozess, der alle Verbindungen eines Matches bedienen und als alleiniger Schreiber Events anwenden muss. Serverless-Plattformen (geprüft: Vercel, Stand 2026-07-21) garantieren weder Laufzeit noch Co-Location der Verbindungen und erfordern externen State — siehe Spezifikation §5.2/§5.3. Als Zielplattform kommt daher ein Container-Host in Frage (Fly.io, Railway, Render, Cloud Run).
 - **Node-Version:** Sehr aktuelle Node-Version (v25) lokal; als Untergrenze wird Node ≥ 22 (LTS) angenommen, um das Projekt für Dritte nutzbar zu halten.
 
 ## 5. Risiken bei Änderung

@@ -10,3 +10,5 @@ export const CORE_PROTOCOL_VERSION = 0 as const;
 export * from './types.js';
 export * from './rng.js';
 export * from './setup.js';
+export * from './match.js';
+export * from './scoring.js';

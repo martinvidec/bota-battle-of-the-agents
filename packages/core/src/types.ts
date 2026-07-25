@@ -95,6 +95,25 @@ export interface MatchSetup {
   players: PlayerState[];
 }
 
+/**
+ * Derived current state of a match, rebuilt by folding the event log
+ * (see `applyEvent`). `config`/`market` are null only in the empty state
+ * before `match_created` has been applied.
+ */
+export interface MatchState {
+  config: MatchConfig | null;
+  market: Market | null;
+  players: PlayerState[];
+  phase: MatchPhase;
+  /** 1‑based negotiation cycle; 0 before the first phase starts. */
+  cycle: number;
+  /** Chat messages sent this phase, per agent (reset each `phase_started`). */
+  chatCount: Record<string, number>;
+  /** Transfers made this phase, per agent (reset each `phase_started`). */
+  transferCount: Record<string, number>;
+  result: MatchResult | null;
+}
+
 /** A fresh zeroed resource record. */
 export function emptyResources(): Resources {
   return { ORE: 0, WOOD: 0, GRAIN: 0, CLOTH: 0 };

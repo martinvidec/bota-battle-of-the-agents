@@ -1,0 +1,26 @@
+{
+  "name": "bota-battle-of-the-agents",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BotA — Battle of the Agents: a negotiation game whose players are LLM agents.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc --build",
+    "clean": "tsc --build --clean",
+    "typecheck": "tsc --build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

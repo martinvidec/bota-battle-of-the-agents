@@ -105,7 +105,11 @@ export abstract class ScriptBot {
 
   /** Repay outstanding ledger debts as far as current holdings allow. */
   protected repayDebts(): void {
-    for (const [to, owed] of this.ledger) {
+    // Iterate creditors in a stable id order so repayment is independent of the
+    // (network-dependent) order in which receipts arrived — required for the
+    // end-to-end determinism guarantee.
+    for (const to of [...this.ledger.keys()].sort()) {
+      const owed = this.ledger.get(to)!;
       const repayment: Partial<Resources> = {};
       let any = false;
       for (const type of RESOURCE_TYPES) {

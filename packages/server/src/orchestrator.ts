@@ -35,7 +35,7 @@ import {
   type Resources,
 } from '@bota/core';
 import type { EventSink } from './eventlog.js';
-import type { ServerMessageDraft } from './session.js';
+import type { ServerMessageDraft, Session } from './session.js';
 
 /** The orchestrator's view of a player: how to reach it and whether it is still connected. */
 export interface MatchParticipant {
@@ -229,3 +229,14 @@ export function runMatch(
 
 /** The phase names the orchestrator drives, for callers that need them. */
 export const ACTION_PHASES: readonly MatchPhase[] = ['chat', 'transfer'];
+
+/** Adapt a registered {@link Session} into a {@link MatchParticipant}. */
+export function sessionParticipant(session: Session): MatchParticipant {
+  return {
+    agentId: session.agentId ?? session.connectionId,
+    get connected(): boolean {
+      return session.status !== 'closed';
+    },
+    send: (message) => session.send(message),
+  };
+}

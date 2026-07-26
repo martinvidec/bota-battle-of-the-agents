@@ -15,7 +15,9 @@
     "build": "tsc --build",
     "clean": "tsc --build --clean",
     "typecheck": "tsc --build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "match": "tsx packages/server/src/cli.ts",
+    "transcript": "tsx packages/server/src/cli.ts transcript"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

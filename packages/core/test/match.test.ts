@@ -41,6 +41,18 @@ describe('applyEvent — construction and purity', () => {
     expect(JSON.stringify(state)).toBe(snapshot);
   });
 
+  it('forfeits a player on disconnect/violation but not on timeout', () => {
+    const base = inPhase(fixture(), 'chat');
+    const timeout = applyEvent(base, { type: 'agent_defaulted', agentId: 'a', phase: 'chat', cause: 'timeout' });
+    expect(timeout.players.find((p) => p.agentId === 'a')!.forfeited).toBe(false);
+
+    const dropped = applyEvent(base, { type: 'agent_defaulted', agentId: 'a', phase: 'chat', cause: 'disconnect' });
+    expect(dropped.players.find((p) => p.agentId === 'a')!.forfeited).toBe(true);
+
+    const violated = applyEvent(base, { type: 'agent_defaulted', agentId: 'b', phase: 'chat', cause: 'violation' });
+    expect(violated.players.find((p) => p.agentId === 'b')!.forfeited).toBe(true);
+  });
+
   it('handles every MatchEvent variant without throwing', () => {
     let s = emptyState();
     const events: MatchEvent[] = [

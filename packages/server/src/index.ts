@@ -11,6 +11,8 @@ export * from './session.js';
 export * from './queue.js';
 export * from './validate.js';
 export * from './gateway.js';
+export * from './eventlog.js';
+export * from './orchestrator.js';
 
 /** Protocol version this server speaks; kept in lockstep with @bota/core. */
 export const SERVER_PROTOCOL_VERSION = PROTOCOL_VERSION;

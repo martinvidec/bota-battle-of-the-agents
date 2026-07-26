@@ -5,6 +5,8 @@
 import { PROTOCOL_VERSION } from '@bota/core';
 
 export * from './bots/index.js';
+export * from './llm/prompt.js';
+export * from './llm/agent.js';
 export * from './cli.js';
 
 /** Protocol versions the reference agents build on. */

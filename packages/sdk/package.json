@@ -15,6 +15,10 @@
     "build": "tsc --build"
   },
   "dependencies": {
-    "@bota/core": "*"
+    "@bota/core": "*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.0"
   }
 }

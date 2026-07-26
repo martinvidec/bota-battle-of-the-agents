@@ -2,10 +2,15 @@
  * @bota/server — WebSocket gateway, match orchestrator, event-log and
  * transcript writers, CLI. Depends on @bota/core.
  *
- * Placeholder entry point. The gateway, orchestrator and transcript writer
- * arrive with issues #5–#7.
+ * The gateway (issue #5) is in place; the orchestrator and transcript writer
+ * arrive with issues #6–#7.
  */
-import { CORE_PROTOCOL_VERSION } from '@bota/core';
+import { PROTOCOL_VERSION } from '@bota/core';
+
+export * from './session.js';
+export * from './queue.js';
+export * from './validate.js';
+export * from './gateway.js';
 
 /** Protocol version this server speaks; kept in lockstep with @bota/core. */
-export const SERVER_PROTOCOL_VERSION = CORE_PROTOCOL_VERSION;
+export const SERVER_PROTOCOL_VERSION = PROTOCOL_VERSION;

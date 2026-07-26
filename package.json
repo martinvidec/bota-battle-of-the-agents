@@ -17,7 +17,8 @@
     "typecheck": "tsc --build",
     "test": "vitest run",
     "match": "tsx packages/server/src/cli.ts",
-    "transcript": "tsx packages/server/src/cli.ts transcript"
+    "transcript": "tsx packages/server/src/cli.ts transcript",
+    "bot": "tsx packages/agents/src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

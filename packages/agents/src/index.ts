@@ -1,15 +1,11 @@
 /**
- * @bota/agents — reference players: deterministic script bots and the Haiku-4.5
- * LLM agent. Depends on @bota/core and @bota/sdk.
- *
- * Placeholder entry point. The script bots arrive with issue #9 and the LLM
- * agent with issue #11.
+ * @bota/agents — reference players: deterministic script bots (#9) and, later,
+ * the Haiku-4.5 LLM agent (#11). Depends on @bota/core and @bota/sdk.
  */
-import { CORE_PROTOCOL_VERSION } from '@bota/core';
-import { SDK_PROTOCOL_VERSION } from '@bota/sdk';
+import { PROTOCOL_VERSION } from '@bota/core';
+
+export * from './bots/index.js';
+export * from './cli.js';
 
 /** Protocol versions the reference agents build on. */
-export const AGENTS_PROTOCOL_VERSION = {
-  core: CORE_PROTOCOL_VERSION,
-  sdk: SDK_PROTOCOL_VERSION,
-} as const;
+export const AGENTS_PROTOCOL_VERSION = { core: PROTOCOL_VERSION, sdk: PROTOCOL_VERSION } as const;

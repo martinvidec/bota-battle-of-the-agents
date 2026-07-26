@@ -103,7 +103,13 @@ export function applyEvent(state: MatchState, event: MatchEvent): MatchState {
       return state;
 
     case 'agent_defaulted':
-      return state;
+      // A timeout is a pass (no state change). A disconnect or repeated
+      // violation forfeits the player — recorded as state so it replays.
+      if (event.cause === 'timeout') return state;
+      return {
+        ...state,
+        players: state.players.map((p) => (p.agentId === event.agentId ? { ...p, forfeited: true } : p)),
+      };
 
     case 'match_finished':
       return { ...state, phase: 'finished', result: event.result };
